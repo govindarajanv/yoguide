@@ -1,6 +1,6 @@
 # Yogasana Practice Companion — Agent Instructions
 
-Canonical instructions for **any** coding agent (Claude, Cursor, Codex, Copilot, Gemini/Antigravity, Qwen, OpenCode, GLM, etc.). Tool-specific files (`CLAUDE.md`, `GEMINI.md`, `.github/copilot-instructions.md`) point here — do not duplicate product rules elsewhere.
+Canonical instructions for **any** coding agent (Claude, Codex, Copilot, Gemini/Antigravity, Qwen, OpenCode, GLM, etc.). Tool-specific files (`CLAUDE.md`, `GEMINI.md`, `.github/copilot-instructions.md`) point here — do not duplicate product rules elsewhere.
 
 ## Product
 

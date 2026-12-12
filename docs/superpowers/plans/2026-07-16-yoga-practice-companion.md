@@ -5,7 +5,7 @@
 ## Tasks
 
 - [x] Scaffold Vite + React + TypeScript
-- [x] Agent harness (`AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, Copilot, Cursor rules)
+- [x] Agent harness (`AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, Copilot)
 - [x] Schedule data + day resolution + tests
 - [x] Home + Practice + Week UI with localStorage check-offs
 - [x] Diff vs yesterday + Surya round helper + cues

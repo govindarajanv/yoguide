@@ -18,7 +18,7 @@ Turn `Yogasana_schedule.pdf` into a static GitHub Pages app that makes daily pra
 | Progress | Per-exercise check-off in `localStorage`, no login |
 | Approach | Practice companion: list, diff, large practice mode, cues, Surya round helper |
 | Hosting | GitHub Pages |
-| Agents | `AGENTS.md` canonical; thin `CLAUDE.md` / `GEMINI.md` / Copilot / Cursor wiring |
+| Agents | `AGENTS.md` canonical; thin `CLAUDE.md` / `GEMINI.md` / Copilot wiring |
 
 ## v1 priority
 
