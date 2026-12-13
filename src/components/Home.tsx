@@ -14,6 +14,7 @@ import {
   DAY_LABELS,
   blocksForDay,
   blocksForPeriodicStretches,
+  blocksForPostMeal,
   formatDuration,
   trackForDay,
   trackLabel,
@@ -33,9 +34,11 @@ type Props = {
   guidedCalories: number
   chairMode: boolean
   travelMode: boolean
+  postMealMode: boolean
   travelWarmUp: boolean
   onToggleChairMode: () => void
   onToggleTravelMode: () => void
+  onTogglePostMealMode: () => void
   onToggleTravelWarmUp: () => void
   onStartGuided: () => void
   onStartFrom: (index: number, round?: number) => void
@@ -62,9 +65,11 @@ export function Home({
   guidedCalories,
   chairMode,
   travelMode,
+  postMealMode,
   travelWarmUp,
   onToggleChairMode,
   onToggleTravelMode,
+  onTogglePostMealMode,
   onToggleTravelWarmUp,
   onStartGuided,
   onStartFrom,
@@ -77,11 +82,13 @@ export function Home({
   onToggleTheme,
 }: Props) {
   const track = trackForDay(day)
-  const blockCount = travelMode
-    ? blocksForPeriodicStretches().length
-    : chairMode
-      ? 2
-      : blocksForDay(day).length
+  const blockCount = postMealMode
+    ? blocksForPostMeal().length
+    : travelMode
+      ? blocksForPeriodicStretches().length
+      : chairMode
+        ? 2
+        : blocksForDay(day).length
   const guidedRunning = ['announcing', 'running', 'stop-confirmation'].includes(guidedStatus)
   const guidedResumable = guidedStatus === 'paused' || guidedStatus === 'saved'
   const guidedComplete = guidedStatus === 'completed'
@@ -130,6 +137,25 @@ export function Home({
               {travelMode ? 'ON' : 'OFF'}
             </span>
           </button>
+          <button
+            type="button"
+            role="switch"
+            aria-checked={postMealMode}
+            aria-label="Toggle post meal mode"
+            className={`mode-toggle ${postMealMode ? 'mode-toggle-active' : ''}`}
+            onClick={onTogglePostMealMode}
+            title={
+              postMealMode
+                ? 'Turn post meal mode off'
+                : 'Turn on Post-Meal mode (walk + short strength block after eating)'
+            }
+          >
+            <span className="mode-toggle-icon">🍽️</span>
+            <span className="mode-toggle-label">Post-Meal</span>
+            <span className={`mode-toggle-badge ${postMealMode ? 'badge-on' : 'badge-off'}`}>
+              {postMealMode ? 'ON' : 'OFF'}
+            </span>
+          </button>
           {travelMode && (
             <button
               type="button"
@@ -151,7 +177,7 @@ export function Home({
               </span>
             </button>
           )}
-          {!chairMode && !travelMode && (
+          {!chairMode && !travelMode && !postMealMode && (
             <label className="day-select">
               <span className="day-select-label">Practice day</span>
               <select
@@ -170,24 +196,34 @@ export function Home({
           )}
           <ThemeToggle theme={theme} onToggle={onToggleTheme} />
           <span className="week-badge">
-            {travelMode
-              ? 'TRAVEL MODE'
-              : chairMode
-                ? 'CHAIR MODE'
-                : 'PERSONAL PRACTICE'}
+            {postMealMode
+              ? 'POST-MEAL'
+              : travelMode
+                ? 'TRAVEL MODE'
+                : chairMode
+                  ? 'CHAIR MODE'
+                  : 'PERSONAL PRACTICE'}
           </span>
         </div>
       </header>
       <div className="home-heading">
         <BlocksIcon count={blockCount} />
         <h1 className="home-title">
-          {travelMode ? 'Travel mode' : chairMode ? 'Chair Yoga' : DAY_LABELS[day]}
-          <span className="home-track">
-            {travelMode
-              ? `Travel mode · ${formatDuration(totalSec).replace('~', '')}${travelWarmUp ? ' · warm-up on' : ' · stretches only'}`
+          {postMealMode
+            ? 'Post-Meal'
+            : travelMode
+              ? 'Travel mode'
               : chairMode
-                ? 'Chair Yoga · 20 min'
-                : trackLabel(track)}
+                ? 'Chair Yoga'
+                : DAY_LABELS[day]}
+          <span className="home-track">
+            {postMealMode
+              ? `Post-Meal · ${formatDuration(totalSec).replace('~', '')}`
+              : travelMode
+                ? `Travel mode · ${formatDuration(totalSec).replace('~', '')}${travelWarmUp ? ' · warm-up on' : ' · stretches only'}`
+                : chairMode
+                  ? 'Chair Yoga · 20 min'
+                  : trackLabel(track)}
           </span>
         </h1>
       </div>
@@ -249,13 +285,15 @@ export function Home({
           Manual practice
         </button>
         <button type="button" className="btn btn-ghost" onClick={onOpenToday}>
-          {travelMode
-            ? 'Travel mode activities'
-            : chairMode
-              ? 'Chair Yoga activities'
-              : "Today's activities"}
+          {postMealMode
+            ? 'Post-Meal activities'
+            : travelMode
+              ? 'Travel mode activities'
+              : chairMode
+                ? 'Chair Yoga activities'
+                : "Today's activities"}
         </button>
-        {!chairMode && !travelMode && (
+        {!chairMode && !travelMode && !postMealMode && (
           <button type="button" className="btn btn-ghost" onClick={onOpenWeek}>
             Week
           </button>
@@ -279,11 +317,13 @@ export function Home({
       </section>
 
       <p className="equip">
-        {travelMode
-          ? 'Wall · chair · windowsill'
-          : chairMode
-            ? 'Chair · comfortable clothes'
-            : 'Mat · wall · towel'}
+        {postMealMode
+          ? 'Outdoor or on-the-spot · no equipment'
+          : travelMode
+            ? 'Wall · chair · windowsill'
+            : chairMode
+              ? 'Chair · comfortable clothes'
+              : 'Mat · wall · towel'}
       </p>
     </section>
   )

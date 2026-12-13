@@ -23,9 +23,11 @@ describe('Home Mode Toggles', () => {
     guidedCalories: 0,
     chairMode: false,
     travelMode: false,
+    postMealMode: false,
     travelWarmUp: true,
     onToggleChairMode: vi.fn(),
     onToggleTravelMode: vi.fn(),
+    onTogglePostMealMode: vi.fn(),
     onToggleTravelWarmUp: vi.fn(),
     onStartGuided: vi.fn(),
     onStartFrom: vi.fn(),
@@ -43,7 +45,7 @@ describe('Home Mode Toggles', () => {
     const toggle = screen.getByRole('switch', { name: 'Toggle chair mode' })
     expect(toggle).toBeInTheDocument()
     expect(toggle).toHaveAttribute('aria-checked', 'false')
-    expect(screen.getAllByText('OFF')).toHaveLength(2)
+    expect(screen.getAllByText('OFF')).toHaveLength(3)
     expect(screen.getByText('Wednesday')).toBeInTheDocument()
     expect(screen.getByText('PERSONAL PRACTICE')).toBeInTheDocument()
     expect(screen.getByText('Mat · wall · towel')).toBeInTheDocument()
@@ -99,6 +101,24 @@ describe('Home Mode Toggles', () => {
     expect(
       screen.queryByRole('switch', { name: 'Toggle travel warm-up' }),
     ).not.toBeInTheDocument()
+  })
+
+  it('calls onTogglePostMealMode when clicking the Post-Meal toggle', () => {
+    const onTogglePostMealMode = vi.fn()
+    render(<Home {...baseProps} onTogglePostMealMode={onTogglePostMealMode} />)
+    const toggle = screen.getByRole('switch', { name: 'Toggle post meal mode' })
+    fireEvent.click(toggle)
+    expect(onTogglePostMealMode).toHaveBeenCalledTimes(1)
+  })
+
+  it('renders Post-Meal view when postMealMode is true', () => {
+    render(<Home {...baseProps} postMealMode={true} totalSec={2100} totalSteps={5} />)
+    const toggle = screen.getByRole('switch', { name: 'Toggle post meal mode' })
+    expect(toggle).toHaveAttribute('aria-checked', 'true')
+    expect(screen.getByRole('heading', { level: 1, name: /Post-Meal/i })).toBeInTheDocument()
+    expect(screen.getByText('POST-MEAL')).toBeInTheDocument()
+    expect(screen.getByText('Outdoor or on-the-spot · no equipment')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Post-Meal activities' })).toBeInTheDocument()
   })
 
   it('calls onToggleTravelWarmUp when clicking the warm-up toggle', () => {

@@ -8,6 +8,7 @@ import {
   blocksForChairYoga,
   blocksForDay,
   blocksForPeriodicStretches,
+  blocksForPostMeal,
   formatDuration,
   totalDurationSec,
   trackForDay,
@@ -20,6 +21,7 @@ type Props = {
   progress: DayProgress
   chairMode?: boolean
   travelMode?: boolean
+  postMealMode?: boolean
   travelWarmUp?: boolean
   onBack: () => void
   onOpenPractice: () => void
@@ -38,17 +40,20 @@ export function Today({
   progress,
   chairMode = false,
   travelMode = false,
+  postMealMode = false,
   travelWarmUp = true,
   onBack,
   onOpenPractice,
   theme,
   onToggleTheme,
 }: Props) {
-  const blocks = travelMode
-    ? blocksForPeriodicStretches(travelWarmUp)
-    : chairMode
-      ? blocksForChairYoga()
-      : blocksForDay(day)
+  const blocks = postMealMode
+    ? blocksForPostMeal()
+    : travelMode
+      ? blocksForPeriodicStretches(travelWarmUp)
+      : chairMode
+        ? blocksForChairYoga()
+        : blocksForDay(day)
   const totalSteps = blocks.reduce((sum, block) => sum + block.steps.length, 0)
   const done = blocks.reduce(
     (sum, block) => sum + block.steps.filter((step) => progress[step.id]).length,
@@ -64,14 +69,16 @@ export function Today({
         </button>
         <div className="practice-bar-mid">
           <strong>
-            {travelMode
-              ? 'Travel mode'
-              : chairMode
-                ? 'Chair Yoga activities'
-                : "Today's activities"}
+            {postMealMode
+              ? 'Post-Meal activities'
+              : travelMode
+                ? 'Travel mode'
+                : chairMode
+                  ? 'Chair Yoga activities'
+                  : "Today's activities"}
           </strong>
           <span>
-            {!chairMode && !travelMode && day === today ? 'Today · ' : ''}
+            {!chairMode && !travelMode && !postMealMode && day === today ? 'Today · ' : ''}
             {done}/{totalSteps} · {formatDuration(totalSec).replace('~', '')}
           </span>
         </div>
@@ -87,26 +94,36 @@ export function Today({
         <BlocksIcon count={blocks.length} />
         <div>
           <span className="eyebrow">
-            {travelMode
-              ? 'Travel mode'
-              : chairMode
-                ? 'Chair mode · Chair Yoga'
-                : trackLabel(trackForDay(day))}
+            {postMealMode
+              ? 'Post-Meal'
+              : travelMode
+                ? 'Travel mode'
+                : chairMode
+                  ? 'Chair mode · Chair Yoga'
+                  : trackLabel(trackForDay(day))}
           </span>
           <h1 className="today-title">
-            {travelMode ? 'Travel mode' : chairMode ? 'Chair Yoga' : DAY_LABELS[day]}
+            {postMealMode
+              ? 'Post-Meal'
+              : travelMode
+                ? 'Travel mode'
+                : chairMode
+                  ? 'Chair Yoga'
+                  : DAY_LABELS[day]}
           </h1>
         </div>
       </div>
 
       <p className="week-note">
-        {travelMode
-          ? 'Travel mode — optional daily warm-up followed by gentle stretches (Legs on the wall is 2 minutes, the rest 1 minute). Play any activity individually from the home screen.'
-          : chairMode
-            ? 'Chair routine — two practice blocks (Practice & Wind-down).'
-            : blocks.length === 2
-              ? 'Sun / Tue / Thu / Sat routine — two practice blocks.'
-              : 'Mon / Wed / Fri routine — one practice block.'}
+        {postMealMode
+          ? 'Post-Meal — a 30-minute walk followed by short strength moves (Wall Sit 2 min; Toe Rise, Push Ups and Hammer Curls 1 min each).'
+          : travelMode
+            ? 'Travel mode — optional daily warm-up followed by gentle stretches (Legs on the wall is 2 minutes, the rest 1 minute). Play any activity individually from the home screen.'
+            : chairMode
+              ? 'Chair routine — two practice blocks (Practice & Wind-down).'
+              : blocks.length === 2
+                ? 'Sun / Tue / Thu / Sat routine — two practice blocks.'
+                : 'Mon / Wed / Fri routine — one practice block.'}
       </p>
 
       {blocks.map((block) => (

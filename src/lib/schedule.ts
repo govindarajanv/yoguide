@@ -1,5 +1,6 @@
 import { SCHEDULE_STEPS, WARM_UP_STEPS } from '../data/schedule'
 import { CHAIR_YOGA_STEPS } from '../data/chairYogaSchedule'
+import { POST_MEAL_STEPS } from '../data/postMealSchedule'
 import { PERIODIC_STRETCHES_STEPS } from '../data/periodicStretchesSchedule'
 import type { Category, DayDiff, DayId, DayTrack, PracticeStep, StepDef } from './types'
 
@@ -82,6 +83,10 @@ export function chairYogaPlan(): PracticeStep[] {
   return CHAIR_YOGA_STEPS.map(mapDef)
 }
 
+export function postMealPlan(): PracticeStep[] {
+  return POST_MEAL_STEPS.map(mapDef)
+}
+
 export function totalDurationSec(steps: PracticeStep[]): number {
   return steps.reduce((sum, s) => sum + s.durationSec, 0)
 }
@@ -122,6 +127,10 @@ export function blocksForChairYoga(): PlanBlock[] {
     { label: 'Block 1', name: 'Practice', steps: plan.slice(0, endOfFirst) },
     { label: 'Block 2', name: 'Wind-down', steps: plan.slice(endOfFirst) },
   ]
+}
+
+export function blocksForPostMeal(): PlanBlock[] {
+  return [{ label: '', name: 'Post-Meal', steps: postMealPlan() }]
 }
 
 /**

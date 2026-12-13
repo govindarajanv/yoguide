@@ -12,6 +12,7 @@ import { VoiceSettings } from './components/VoiceSettings'
 import { APP_CONFIG, type AppConfig } from './config/appConfig'
 import { CHAIR_YOGA_CONFIG } from './config/chairYogaConfig'
 import { PERIODIC_STRETCHES_CONFIG } from './config/periodicStretchesConfig'
+import { POST_MEAL_CONFIG } from './config/postMealConfig'
 import { useGuidedSession } from './hooks/useGuidedSession'
 import { useTheme } from './hooks/useTheme'
 import { buildDayBenefits } from './lib/dayBenefits'
@@ -34,6 +35,7 @@ import {
   localDateKey,
   periodicStretchesPlan,
   planForDay,
+  postMealPlan,
   totalDurationSec,
 } from './lib/schedule'
 import {
@@ -43,7 +45,7 @@ import {
 import { buildCategorySummaries } from './lib/sessionAnalytics'
 
 type View = 'home' | 'practice' | 'week' | 'today'
-type Mode = 'regular' | 'chair' | 'travel'
+type Mode = 'regular' | 'chair' | 'travel' | 'postmeal'
 
 export default function App() {
   const today = useMemo(() => jsDayToDayId(new Date().getDay()), [])
@@ -53,13 +55,22 @@ export default function App() {
   const [previewDay, setPreviewDay] = useState(today)
   const [chairMode, setChairMode] = useState<boolean>(false)
   const [travelMode, setTravelMode] = useState<boolean>(false)
+  const [postMealMode, setPostMealMode] = useState<boolean>(false)
   const [travelIncludeWarmUp, setTravelIncludeWarmUp] = useState<boolean>(
     () => loadPeriodicStretchesPreferences().includeWarmUp,
   )
-  const mode: Mode = travelMode ? 'travel' : chairMode ? 'chair' : 'regular'
+  const mode: Mode =
+    postMealMode ? 'postmeal' : travelMode ? 'travel' : chairMode ? 'chair' : 'regular'
 
   const activeDateKey = useMemo(
-    () => (mode === 'chair' ? `${dateKey}:chair` : mode === 'travel' ? `${dateKey}:periodic` : dateKey),
+    () =>
+      mode === 'chair'
+        ? `${dateKey}:chair`
+        : mode === 'postmeal'
+          ? `${dateKey}:postmeal`
+          : mode === 'travel'
+            ? `${dateKey}:periodic`
+            : dateKey,
     [mode, dateKey],
   )
   const roundsKey = mode === 'chair' ? 'chair-surya-namaskar' : 'surya-namaskar'
@@ -69,15 +80,28 @@ export default function App() {
   const [complete, setComplete] = useState(() => isSessionComplete(activeDateKey))
 
   const chairSteps = useMemo(() => chairYogaPlan(), [])
+  const postMealSteps = useMemo(() => postMealPlan(), [])
   const travelSteps = useMemo(
     () => periodicStretchesPlan(travelIncludeWarmUp),
     [travelIncludeWarmUp],
   )
   const regularSteps = useMemo(() => planForDay(selectedDay), [selectedDay])
   const practiceSteps =
-    mode === 'travel' ? travelSteps : mode === 'chair' ? chairSteps : regularSteps
+    mode === 'postmeal'
+      ? postMealSteps
+      : mode === 'travel'
+        ? travelSteps
+        : mode === 'chair'
+          ? chairSteps
+          : regularSteps
   const activeConfig: AppConfig =
-    mode === 'travel' ? PERIODIC_STRETCHES_CONFIG : mode === 'chair' ? CHAIR_YOGA_CONFIG : APP_CONFIG
+    mode === 'postmeal'
+      ? POST_MEAL_CONFIG
+      : mode === 'travel'
+        ? PERIODIC_STRETCHES_CONFIG
+        : mode === 'chair'
+          ? CHAIR_YOGA_CONFIG
+          : APP_CONFIG
 
   useEffect(() => {
     setProgress(loadProgress(activeDateKey))
@@ -172,12 +196,21 @@ export default function App() {
   const handleToggleChairMode = useCallback(() => {
     setChairMode((prev) => !prev)
     setTravelMode(false)
+    setPostMealMode(false)
     guided.reset()
   }, [guided])
 
   const handleToggleTravelMode = useCallback(() => {
     setTravelMode((prev) => !prev)
     setChairMode(false)
+    setPostMealMode(false)
+    guided.reset()
+  }, [guided])
+
+  const handleTogglePostMealMode = useCallback(() => {
+    setPostMealMode((prev) => !prev)
+    setChairMode(false)
+    setTravelMode(false)
     guided.reset()
   }, [guided])
 
@@ -209,6 +242,7 @@ export default function App() {
           rounds={rounds}
           chairMode={mode === 'chair'}
           travelMode={mode === 'travel'}
+          postMealMode={mode === 'postmeal'}
           onToggle={onToggle}
           onRounds={handleRounds}
           onBack={() => setView('home')}
@@ -245,6 +279,7 @@ export default function App() {
         progress={progress}
         chairMode={mode === 'chair'}
         travelMode={mode === 'travel'}
+        postMealMode={mode === 'postmeal'}
         travelWarmUp={travelIncludeWarmUp}
         onBack={() => setView('home')}
         onOpenPractice={() => setView('practice')}
@@ -290,9 +325,11 @@ export default function App() {
         guidedCalories={guided.calories}
         chairMode={mode === 'chair'}
         travelMode={mode === 'travel'}
+        postMealMode={mode === 'postmeal'}
         travelWarmUp={travelIncludeWarmUp}
         onToggleChairMode={handleToggleChairMode}
         onToggleTravelMode={handleToggleTravelMode}
+        onTogglePostMealMode={handleTogglePostMealMode}
         onToggleTravelWarmUp={handleToggleTravelWarmUp}
         onStartGuided={startGuided}
         onStartFrom={startFromGuided}

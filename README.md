@@ -38,7 +38,7 @@ npm run preview
 
 ## Modes
 
-Three practice modes are toggled from the home screen:
+Four practice modes are toggled from the home screen:
 
 - **Regular** — the daily schedule (day list, muscle coverage, benefits).
 - **Chair mode** (Chair Yoga) — a separate ~20-minute chair routine.
@@ -47,10 +47,14 @@ Three practice modes are toggled from the home screen:
   followed by seven gentle stretches — only **Legs on the wall** is 2 minutes,
   the rest are 1 minute. Each activity can be played individually via
   **Pick your session** with the same voice cues as other sections.
+- **Post-Meal** — a 35-minute post-meal movement block: a 30-minute walk
+  followed by **Wall Sit** (2 min), **Toe Rise**, **Push Ups** and
+  **Hammer Curls** (1 min each). No equipment needed.
 
-The chair and travel schedules live in
-[`src/data/chairYogaSchedule.ts`](./src/data/chairYogaSchedule.ts) and
-[`src/data/periodicStretchesSchedule.ts`](./src/data/periodicStretchesSchedule.ts).
+The chair, travel, and post-meal schedules live in
+[`src/data/chairYogaSchedule.ts`](./src/data/chairYogaSchedule.ts),
+[`src/data/periodicStretchesSchedule.ts`](./src/data/periodicStretchesSchedule.ts),
+and [`src/data/postMealSchedule.ts`](./src/data/postMealSchedule.ts).
 
 Edit [`config/app.yaml`](./config/app.yaml) to change the local profile, warning thresholds, or MET values. The configured body weight is **80 kg**.
 

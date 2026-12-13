@@ -4,10 +4,12 @@ import { PERIODIC_STRETCHES_STEPS } from '../data/periodicStretchesSchedule'
 import {
   blocksForChairYoga,
   blocksForDay,
+  blocksForPostMeal,
   chairYogaPlan,
   diffVsYesterday,
   periodicStretchesPlan,
   planForDay,
+  postMealPlan,
   previousDay,
   totalDurationSec,
   trackForDay,
@@ -160,6 +162,31 @@ describe('chairYogaPlan', () => {
     expect(blocks[1]?.name).toBe('Wind-down')
     expect(blocks[1]?.steps[0]?.id).toBe('chair-hand-stretching')
     expect(totalDurationSec(blocks[0]!.steps) + totalDurationSec(blocks[1]!.steps)).toBe(1200)
+  })
+})
+
+describe('postMealPlan', () => {
+  it('builds exactly 5 steps totaling 2100 seconds (35 minutes)', () => {
+    const plan = postMealPlan()
+    expect(plan).toHaveLength(5)
+    expect(totalDurationSec(plan)).toBe(2100)
+  })
+
+  it('starts with a 30-minute walk followed by the strength moves', () => {
+    const plan = postMealPlan()
+    expect(plan[0]?.id).toBe('postmeal-walking')
+    expect(plan[0]?.durationSec).toBe(1800)
+    const wallSit = plan.find((s) => s.id === 'postmeal-wall-sit')
+    expect(wallSit?.durationSec).toBe(120)
+    expect(plan.filter((s) => s.durationSec === 60)).toHaveLength(3)
+  })
+
+  it('renders as a single Post-Meal block', () => {
+    const blocks = blocksForPostMeal()
+    expect(blocks).toHaveLength(1)
+    expect(blocks[0]?.name).toBe('Post-Meal')
+    expect(blocks[0]?.steps).toHaveLength(5)
+    expect(totalDurationSec(blocks[0]!.steps)).toBe(2100)
   })
 })
 

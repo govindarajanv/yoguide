@@ -18,6 +18,7 @@ type Props = {
   rounds: number
   chairMode?: boolean
   travelMode?: boolean
+  postMealMode?: boolean
   onToggle: (stepId: string) => void
   onRounds: (next: number) => void
   onBack: () => void
@@ -41,6 +42,7 @@ export function Practice({
   rounds,
   chairMode = false,
   travelMode = false,
+  postMealMode = false,
   onToggle,
   onRounds,
   onBack,
@@ -69,11 +71,13 @@ export function Practice({
         </button>
         <div className="practice-bar-mid">
           <strong>
-            {travelMode
-              ? 'Travel mode'
-              : chairMode
-                ? 'Chair Yoga'
-                : DAY_LABELS[day]}
+            {postMealMode
+              ? 'Post-Meal'
+              : travelMode
+                ? 'Travel mode'
+                : chairMode
+                  ? 'Chair Yoga'
+                  : DAY_LABELS[day]}
           </strong>
           <span>
             {done}/{steps.length} · {formatDuration(totalDurationSec(steps))}
