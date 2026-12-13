@@ -16,8 +16,8 @@ type Props = {
   steps: PracticeStep[]
   progress: DayProgress
   rounds: number
+  chairMode?: boolean
   travelMode?: boolean
-  periodicMode?: boolean
   onToggle: (stepId: string) => void
   onRounds: (next: number) => void
   onBack: () => void
@@ -39,8 +39,8 @@ export function Practice({
   steps,
   progress,
   rounds,
+  chairMode = false,
   travelMode = false,
-  periodicMode = false,
   onToggle,
   onRounds,
   onBack,
@@ -69,9 +69,9 @@ export function Practice({
         </button>
         <div className="practice-bar-mid">
           <strong>
-            {periodicMode
-              ? 'Periodic Stretches'
-              : travelMode
+            {travelMode
+              ? 'Travel mode'
+              : chairMode
                 ? 'Chair Yoga'
                 : DAY_LABELS[day]}
           </strong>

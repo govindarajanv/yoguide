@@ -31,12 +31,12 @@ type Props = {
   guidedStatus: GuidedStatus
   guidedElapsedMs: number
   guidedCalories: number
+  chairMode: boolean
   travelMode: boolean
-  periodicMode: boolean
-  periodicWarmUp: boolean
+  travelWarmUp: boolean
+  onToggleChairMode: () => void
   onToggleTravelMode: () => void
-  onTogglePeriodicMode: () => void
-  onTogglePeriodicWarmUp: () => void
+  onToggleTravelWarmUp: () => void
   onStartGuided: () => void
   onStartFrom: (index: number, round?: number) => void
   onOpenGuided: () => void
@@ -60,12 +60,12 @@ export function Home({
   guidedStatus,
   guidedElapsedMs,
   guidedCalories,
+  chairMode,
   travelMode,
-  periodicMode,
-  periodicWarmUp,
+  travelWarmUp,
+  onToggleChairMode,
   onToggleTravelMode,
-  onTogglePeriodicMode,
-  onTogglePeriodicWarmUp,
+  onToggleTravelWarmUp,
   onStartGuided,
   onStartFrom,
   onOpenGuided,
@@ -77,9 +77,9 @@ export function Home({
   onToggleTheme,
 }: Props) {
   const track = trackForDay(day)
-  const blockCount = periodicMode
+  const blockCount = travelMode
     ? blocksForPeriodicStretches().length
-    : travelMode
+    : chairMode
       ? 2
       : blocksForDay(day).length
   const guidedRunning = ['announcing', 'running', 'stop-confirmation'].includes(guidedStatus)
@@ -99,59 +99,59 @@ export function Home({
           <button
             type="button"
             role="switch"
-            aria-checked={travelMode}
+            aria-checked={chairMode}
             aria-label="Toggle chair mode"
-            className={`mode-toggle ${travelMode ? 'mode-toggle-active' : ''}`}
-            onClick={onToggleTravelMode}
-            title={travelMode ? 'Turn chair mode off' : 'Turn chair mode on (Chair Yoga)'}
+            className={`mode-toggle ${chairMode ? 'mode-toggle-active' : ''}`}
+            onClick={onToggleChairMode}
+            title={chairMode ? 'Turn chair mode off' : 'Turn chair mode on (Chair Yoga)'}
           >
             <span className="mode-toggle-icon">🧘</span>
             <span className="mode-toggle-label">Chair mode</span>
-            <span className={`mode-toggle-badge ${travelMode ? 'badge-on' : 'badge-off'}`}>
-              {travelMode ? 'ON' : 'OFF'}
+            <span className={`mode-toggle-badge ${chairMode ? 'badge-on' : 'badge-off'}`}>
+              {chairMode ? 'ON' : 'OFF'}
             </span>
           </button>
           <button
             type="button"
             role="switch"
-            aria-checked={periodicMode}
-            aria-label="Toggle periodic stretches"
-            className={`mode-toggle ${periodicMode ? 'mode-toggle-active' : ''}`}
-            onClick={onTogglePeriodicMode}
+            aria-checked={travelMode}
+            aria-label="Toggle travel mode"
+            className={`mode-toggle ${travelMode ? 'mode-toggle-active' : ''}`}
+            onClick={onToggleTravelMode}
             title={
-              periodicMode
-                ? 'Turn periodic stretches off'
-                : 'Turn on Periodic Stretches (separate micro-practice)'
+              travelMode
+                ? 'Turn travel mode off'
+                : 'Turn on Travel mode (stretch micro-practice for when you are away)'
             }
           >
             <span className="mode-toggle-icon">🧘</span>
-            <span className="mode-toggle-label">Periodic Stretches</span>
-            <span className={`mode-toggle-badge ${periodicMode ? 'badge-on' : 'badge-off'}`}>
-              {periodicMode ? 'ON' : 'OFF'}
+            <span className="mode-toggle-label">Travel mode</span>
+            <span className={`mode-toggle-badge ${travelMode ? 'badge-on' : 'badge-off'}`}>
+              {travelMode ? 'ON' : 'OFF'}
             </span>
           </button>
-          {periodicMode && (
+          {travelMode && (
             <button
               type="button"
               role="switch"
-              aria-checked={periodicWarmUp}
-              aria-label="Toggle periodic warm-up"
-              className={`mode-toggle ${periodicWarmUp ? 'mode-toggle-active' : ''}`}
-              onClick={onTogglePeriodicWarmUp}
+              aria-checked={travelWarmUp}
+              aria-label="Toggle travel warm-up"
+              className={`mode-toggle ${travelWarmUp ? 'mode-toggle-active' : ''}`}
+              onClick={onToggleTravelWarmUp}
               title={
-                periodicWarmUp
-                  ? 'Start Periodic Stretches without the warm-up'
-                  : 'Start Periodic Stretches with the daily warm-up'
+                travelWarmUp
+                  ? 'Start Travel mode without the warm-up'
+                  : 'Start Travel mode with the daily warm-up'
               }
             >
               <span className="mode-toggle-icon">🔥</span>
               <span className="mode-toggle-label">Warm-up</span>
-              <span className={`mode-toggle-badge ${periodicWarmUp ? 'badge-on' : 'badge-off'}`}>
-                {periodicWarmUp ? 'ON' : 'OFF'}
+              <span className={`mode-toggle-badge ${travelWarmUp ? 'badge-on' : 'badge-off'}`}>
+                {travelWarmUp ? 'ON' : 'OFF'}
               </span>
             </button>
           )}
-          {!travelMode && !periodicMode && (
+          {!chairMode && !travelMode && (
             <label className="day-select">
               <span className="day-select-label">Practice day</span>
               <select
@@ -170,9 +170,9 @@ export function Home({
           )}
           <ThemeToggle theme={theme} onToggle={onToggleTheme} />
           <span className="week-badge">
-            {periodicMode
-              ? 'PERIODIC STRETCHES'
-              : travelMode
+            {travelMode
+              ? 'TRAVEL MODE'
+              : chairMode
                 ? 'CHAIR MODE'
                 : 'PERSONAL PRACTICE'}
           </span>
@@ -181,11 +181,11 @@ export function Home({
       <div className="home-heading">
         <BlocksIcon count={blockCount} />
         <h1 className="home-title">
-          {periodicMode ? 'Periodic Stretches' : travelMode ? 'Chair Yoga' : DAY_LABELS[day]}
+          {travelMode ? 'Travel mode' : chairMode ? 'Chair Yoga' : DAY_LABELS[day]}
           <span className="home-track">
-            {periodicMode
-              ? `Periodic Stretches · ${formatDuration(totalSec).replace('~', '')}${periodicWarmUp ? ' · warm-up on' : ' · stretches only'}`
-              : travelMode
+            {travelMode
+              ? `Travel mode · ${formatDuration(totalSec).replace('~', '')}${travelWarmUp ? ' · warm-up on' : ' · stretches only'}`
+              : chairMode
                 ? 'Chair Yoga · 20 min'
                 : trackLabel(track)}
           </span>
@@ -249,13 +249,13 @@ export function Home({
           Manual practice
         </button>
         <button type="button" className="btn btn-ghost" onClick={onOpenToday}>
-          {periodicMode
-            ? 'Periodic Stretches activities'
-            : travelMode
+          {travelMode
+            ? 'Travel mode activities'
+            : chairMode
               ? 'Chair Yoga activities'
               : "Today's activities"}
         </button>
-        {!travelMode && !periodicMode && (
+        {!chairMode && !travelMode && (
           <button type="button" className="btn btn-ghost" onClick={onOpenWeek}>
             Week
           </button>
@@ -279,9 +279,9 @@ export function Home({
       </section>
 
       <p className="equip">
-        {periodicMode
+        {travelMode
           ? 'Wall · chair · windowsill'
-          : travelMode
+          : chairMode
             ? 'Chair · comfortable clothes'
             : 'Mat · wall · towel'}
       </p>

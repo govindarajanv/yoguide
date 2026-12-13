@@ -36,16 +36,19 @@ npm run preview
 - A floating card shows general body targets during guided activities.
 - Completed sessions show active-time and estimated-calorie charts by section.
 
-## Alternate sections
+## Modes
 
-- **Chair mode** (Chair Yoga) is a separate ~20-minute chair routine.
-- **Periodic Stretches** is a separate optional micro-practice, toggled from
-  the home screen. It starts with the daily warm-up (optional, switchable off)
+Three practice modes are toggled from the home screen:
+
+- **Regular** — the daily schedule (day list, muscle coverage, benefits).
+- **Chair mode** (Chair Yoga) — a separate ~20-minute chair routine.
+- **Travel mode** — a separate optional micro-practice (formerly *Periodic
+  Stretches*). It starts with the daily warm-up (optional, switchable off)
   followed by seven gentle stretches — only **Legs on the wall** is 2 minutes,
   the rest are 1 minute. Each activity can be played individually via
   **Pick your session** with the same voice cues as other sections.
 
-The chair and periodic schedules live in
+The chair and travel schedules live in
 [`src/data/chairYogaSchedule.ts`](./src/data/chairYogaSchedule.ts) and
 [`src/data/periodicStretchesSchedule.ts`](./src/data/periodicStretchesSchedule.ts).
 

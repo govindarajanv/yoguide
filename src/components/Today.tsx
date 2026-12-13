@@ -18,9 +18,9 @@ type Props = {
   day: DayId
   today: DayId
   progress: DayProgress
+  chairMode?: boolean
   travelMode?: boolean
-  periodicMode?: boolean
-  periodicWarmUp?: boolean
+  travelWarmUp?: boolean
   onBack: () => void
   onOpenPractice: () => void
   theme: Theme
@@ -36,17 +36,17 @@ export function Today({
   day,
   today,
   progress,
+  chairMode = false,
   travelMode = false,
-  periodicMode = false,
-  periodicWarmUp = true,
+  travelWarmUp = true,
   onBack,
   onOpenPractice,
   theme,
   onToggleTheme,
 }: Props) {
-  const blocks = periodicMode
-    ? blocksForPeriodicStretches(periodicWarmUp)
-    : travelMode
+  const blocks = travelMode
+    ? blocksForPeriodicStretches(travelWarmUp)
+    : chairMode
       ? blocksForChairYoga()
       : blocksForDay(day)
   const totalSteps = blocks.reduce((sum, block) => sum + block.steps.length, 0)
@@ -64,14 +64,14 @@ export function Today({
         </button>
         <div className="practice-bar-mid">
           <strong>
-            {periodicMode
-              ? 'Periodic Stretches'
-              : travelMode
+            {travelMode
+              ? 'Travel mode'
+              : chairMode
                 ? 'Chair Yoga activities'
                 : "Today's activities"}
           </strong>
           <span>
-            {!travelMode && !periodicMode && day === today ? 'Today · ' : ''}
+            {!chairMode && !travelMode && day === today ? 'Today · ' : ''}
             {done}/{totalSteps} · {formatDuration(totalSec).replace('~', '')}
           </span>
         </div>
@@ -87,22 +87,22 @@ export function Today({
         <BlocksIcon count={blocks.length} />
         <div>
           <span className="eyebrow">
-            {periodicMode
-              ? 'Periodic Stretches'
-              : travelMode
+            {travelMode
+              ? 'Travel mode'
+              : chairMode
                 ? 'Chair mode · Chair Yoga'
                 : trackLabel(trackForDay(day))}
           </span>
           <h1 className="today-title">
-            {periodicMode ? 'Periodic Stretches' : travelMode ? 'Chair Yoga' : DAY_LABELS[day]}
+            {travelMode ? 'Travel mode' : chairMode ? 'Chair Yoga' : DAY_LABELS[day]}
           </h1>
         </div>
       </div>
 
       <p className="week-note">
-        {periodicMode
-          ? 'Periodic Stretches — optional daily warm-up followed by gentle stretches (Legs on the wall is 2 minutes, the rest 1 minute). Play any activity individually from the home screen.'
-          : travelMode
+        {travelMode
+          ? 'Travel mode — optional daily warm-up followed by gentle stretches (Legs on the wall is 2 minutes, the rest 1 minute). Play any activity individually from the home screen.'
+          : chairMode
             ? 'Chair routine — two practice blocks (Practice & Wind-down).'
             : blocks.length === 2
               ? 'Sun / Tue / Thu / Sat routine — two practice blocks.'

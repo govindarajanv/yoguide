@@ -4,7 +4,7 @@ import { fireEvent, render, screen } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 import { Home } from './Home'
 
-describe('Home Chair Mode Toggle', () => {
+describe('Home Mode Toggles', () => {
   const baseProps = {
     day: 'wed' as const,
     today: 'wed' as const,
@@ -21,12 +21,12 @@ describe('Home Chair Mode Toggle', () => {
     guidedStatus: 'idle' as const,
     guidedElapsedMs: 0,
     guidedCalories: 0,
+    chairMode: false,
     travelMode: false,
-    periodicMode: false,
-    periodicWarmUp: true,
+    travelWarmUp: true,
+    onToggleChairMode: vi.fn(),
     onToggleTravelMode: vi.fn(),
-    onTogglePeriodicMode: vi.fn(),
-    onTogglePeriodicWarmUp: vi.fn(),
+    onToggleTravelWarmUp: vi.fn(),
     onStartGuided: vi.fn(),
     onStartFrom: vi.fn(),
     onOpenGuided: vi.fn(),
@@ -50,19 +50,19 @@ describe('Home Chair Mode Toggle', () => {
     expect(screen.getByText('Muscle groups covered today')).toBeInTheDocument()
   })
 
-  it('calls onToggleTravelMode when clicking the Chair Yoga toggle', () => {
-    const onToggleTravelMode = vi.fn()
-    render(<Home {...baseProps} onToggleTravelMode={onToggleTravelMode} />)
+  it('calls onToggleChairMode when clicking the Chair Yoga toggle', () => {
+    const onToggleChairMode = vi.fn()
+    render(<Home {...baseProps} onToggleChairMode={onToggleChairMode} />)
     const toggle = screen.getByRole('switch', { name: 'Toggle chair mode' })
     fireEvent.click(toggle)
-    expect(onToggleTravelMode).toHaveBeenCalledTimes(1)
+    expect(onToggleChairMode).toHaveBeenCalledTimes(1)
   })
 
-  it('renders Chair Yoga view when travelMode is true', () => {
+  it('renders Chair Yoga view when chairMode is true', () => {
     render(
       <Home
         {...baseProps}
-        travelMode={true}
+        chairMode={true}
         totalSec={1200}
         totalSteps={31}
       />,
@@ -76,43 +76,43 @@ describe('Home Chair Mode Toggle', () => {
     expect(screen.getByRole('button', { name: 'Chair Yoga activities' })).toBeInTheDocument()
   })
 
-  it('calls onTogglePeriodicMode when clicking the Periodic Stretches toggle', () => {
-    const onTogglePeriodicMode = vi.fn()
-    render(<Home {...baseProps} onTogglePeriodicMode={onTogglePeriodicMode} />)
-    const toggle = screen.getByRole('switch', { name: 'Toggle periodic stretches' })
+  it('calls onToggleTravelMode when clicking the Travel mode toggle', () => {
+    const onToggleTravelMode = vi.fn()
+    render(<Home {...baseProps} onToggleTravelMode={onToggleTravelMode} />)
+    const toggle = screen.getByRole('switch', { name: 'Toggle travel mode' })
     fireEvent.click(toggle)
-    expect(onTogglePeriodicMode).toHaveBeenCalledTimes(1)
+    expect(onToggleTravelMode).toHaveBeenCalledTimes(1)
   })
 
-  it('renders Periodic Stretches view when periodicMode is true', () => {
-    render(<Home {...baseProps} periodicMode={true} totalSec={720} totalSteps={6} />)
-    const toggle = screen.getByRole('switch', { name: 'Toggle periodic stretches' })
+  it('renders Travel mode view when travelMode is true', () => {
+    render(<Home {...baseProps} travelMode={true} totalSec={720} totalSteps={6} />)
+    const toggle = screen.getByRole('switch', { name: 'Toggle travel mode' })
     expect(toggle).toHaveAttribute('aria-checked', 'true')
-    expect(screen.getByRole('heading', { level: 1, name: /Periodic Stretches/i })).toBeInTheDocument()
-    expect(screen.getByText('PERIODIC STRETCHES')).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 1, name: /Travel mode/i })).toBeInTheDocument()
+    expect(screen.getByText('TRAVEL MODE')).toBeInTheDocument()
     expect(screen.getByText('Wall · chair · windowsill')).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Periodic Stretches activities' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Travel mode activities' })).toBeInTheDocument()
   })
 
-  it('hides the warm-up toggle outside periodic mode', () => {
+  it('hides the warm-up toggle outside travel mode', () => {
     render(<Home {...baseProps} />)
     expect(
-      screen.queryByRole('switch', { name: 'Toggle periodic warm-up' }),
+      screen.queryByRole('switch', { name: 'Toggle travel warm-up' }),
     ).not.toBeInTheDocument()
   })
 
-  it('calls onTogglePeriodicWarmUp when clicking the warm-up toggle', () => {
-    const onTogglePeriodicWarmUp = vi.fn()
+  it('calls onToggleTravelWarmUp when clicking the warm-up toggle', () => {
+    const onToggleTravelWarmUp = vi.fn()
     render(
       <Home
         {...baseProps}
-        periodicMode={true}
-        onTogglePeriodicWarmUp={onTogglePeriodicWarmUp}
+        travelMode={true}
+        onToggleTravelWarmUp={onToggleTravelWarmUp}
       />,
     )
-    const toggle = screen.getByRole('switch', { name: 'Toggle periodic warm-up' })
+    const toggle = screen.getByRole('switch', { name: 'Toggle travel warm-up' })
     expect(toggle).toHaveAttribute('aria-checked', 'true')
     fireEvent.click(toggle)
-    expect(onTogglePeriodicWarmUp).toHaveBeenCalledTimes(1)
+    expect(onToggleTravelWarmUp).toHaveBeenCalledTimes(1)
   })
 })

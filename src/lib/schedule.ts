@@ -125,9 +125,9 @@ export function blocksForChairYoga(): PlanBlock[] {
 }
 
 /**
- * Periodic Stretches plan. When `includeWarmUp` is true (the default), the
- * daily warm-up block is prepended so the retreats start with warm-up before
- * the gentle stretches.
+ * Travel mode plan (formerly "Periodic Stretches"). When `includeWarmUp` is
+ * true (the default), the daily warm-up block is prepended so the practice
+ * starts with warm-up before the gentle stretches.
  */
 export function periodicStretchesPlan(includeWarmUp = true): PracticeStep[] {
   const warmUpSteps = includeWarmUp ? WARM_UP_STEPS.map(mapDef) : []
@@ -135,7 +135,7 @@ export function periodicStretchesPlan(includeWarmUp = true): PracticeStep[] {
 }
 
 export function blocksForPeriodicStretches(includeWarmUp = true): PlanBlock[] {
-  return [{ label: '', name: 'Periodic Stretches', steps: periodicStretchesPlan(includeWarmUp) }]
+  return [{ label: '', name: 'Travel mode', steps: periodicStretchesPlan(includeWarmUp) }]
 }
 
 export function formatDuration(totalSec: number): string {
