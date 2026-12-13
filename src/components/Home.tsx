@@ -1,5 +1,5 @@
-import { useState } from 'react'
-import type { DayId, PracticeStep } from '../lib/types'
+import { useState, type KeyboardEvent } from 'react'
+import type { DayId, PracticeMode, PracticeStep } from '../lib/types'
 import type { GuidedStatus } from '../hooks/guidedSessionReducer'
 import type { Theme } from '../hooks/useTheme'
 import type { DayBenefits } from '../lib/dayBenefits'
@@ -32,13 +32,9 @@ type Props = {
   guidedStatus: GuidedStatus
   guidedElapsedMs: number
   guidedCalories: number
-  chairMode: boolean
-  travelMode: boolean
-  postMealMode: boolean
+  mode: PracticeMode
   travelWarmUp: boolean
-  onToggleChairMode: () => void
-  onToggleTravelMode: () => void
-  onTogglePostMealMode: () => void
+  onSelectMode: (mode: PracticeMode) => void
   onToggleTravelWarmUp: () => void
   onStartGuided: () => void
   onStartFrom: (index: number, round?: number) => void
@@ -50,6 +46,13 @@ type Props = {
   theme: Theme
   onToggleTheme: () => void
 }
+
+const MODE_SEGMENTS: { id: PracticeMode; label: string; icon: string; title: string }[] = [
+  { id: 'regular', label: 'Regular', icon: '🧘', title: 'Daily schedule' },
+  { id: 'travel', label: 'Travel', icon: '🧳', title: 'Travel mode — stretch micro-practice for when you are away' },
+  { id: 'chair', label: 'Chair', icon: '🪑', title: 'Chair mode — Chair Yoga (~20 min)' },
+  { id: 'postmeal', label: 'Post-Meal', icon: '🍽️', title: 'Post-Meal — walk + short strength block after eating' },
+]
 
 export function Home({
   day,
@@ -63,13 +66,9 @@ export function Home({
   guidedStatus,
   guidedElapsedMs,
   guidedCalories,
-  chairMode,
-  travelMode,
-  postMealMode,
+  mode,
   travelWarmUp,
-  onToggleChairMode,
-  onToggleTravelMode,
-  onTogglePostMealMode,
+  onSelectMode,
   onToggleTravelWarmUp,
   onStartGuided,
   onStartFrom,
@@ -81,6 +80,9 @@ export function Home({
   theme,
   onToggleTheme,
 }: Props) {
+  const chairMode = mode === 'chair'
+  const travelMode = mode === 'travel'
+  const postMealMode = mode === 'postmeal'
   const track = trackForDay(day)
   const blockCount = postMealMode
     ? blocksForPostMeal().length
@@ -95,6 +97,20 @@ export function Home({
   const [pickOpen, setPickOpen] = useState(false)
   const canPick = guidedStatus === 'idle' || guidedStatus === 'completed'
 
+  const handleSegmentKeyDown = (event: KeyboardEvent<HTMLButtonElement>, currentId: PracticeMode) => {
+    const idx = MODE_SEGMENTS.findIndex((segment) => segment.id === currentId)
+    let nextIdx: number | null = null
+    if (event.key === 'ArrowRight' || event.key === 'ArrowDown') {
+      nextIdx = (idx + 1) % MODE_SEGMENTS.length
+    } else if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') {
+      nextIdx = (idx - 1 + MODE_SEGMENTS.length) % MODE_SEGMENTS.length
+    }
+    if (nextIdx !== null) {
+      event.preventDefault()
+      onSelectMode(MODE_SEGMENTS[nextIdx]!.id)
+    }
+  }
+
   return (
     <section className="home">
       <header className="home-masthead">
@@ -103,59 +119,24 @@ export function Home({
           <span className="brand-version">{version.trim()}</span>
         </div>
         <div className="masthead-actions">
-          <button
-            type="button"
-            role="switch"
-            aria-checked={chairMode}
-            aria-label="Toggle chair mode"
-            className={`mode-toggle ${chairMode ? 'mode-toggle-active' : ''}`}
-            onClick={onToggleChairMode}
-            title={chairMode ? 'Turn chair mode off' : 'Turn chair mode on (Chair Yoga)'}
-          >
-            <span className="mode-toggle-icon">🧘</span>
-            <span className="mode-toggle-label">Chair mode</span>
-            <span className={`mode-toggle-badge ${chairMode ? 'badge-on' : 'badge-off'}`}>
-              {chairMode ? 'ON' : 'OFF'}
-            </span>
-          </button>
-          <button
-            type="button"
-            role="switch"
-            aria-checked={travelMode}
-            aria-label="Toggle travel mode"
-            className={`mode-toggle ${travelMode ? 'mode-toggle-active' : ''}`}
-            onClick={onToggleTravelMode}
-            title={
-              travelMode
-                ? 'Turn travel mode off'
-                : 'Turn on Travel mode (stretch micro-practice for when you are away)'
-            }
-          >
-            <span className="mode-toggle-icon">🧘</span>
-            <span className="mode-toggle-label">Travel mode</span>
-            <span className={`mode-toggle-badge ${travelMode ? 'badge-on' : 'badge-off'}`}>
-              {travelMode ? 'ON' : 'OFF'}
-            </span>
-          </button>
-          <button
-            type="button"
-            role="switch"
-            aria-checked={postMealMode}
-            aria-label="Toggle post meal mode"
-            className={`mode-toggle ${postMealMode ? 'mode-toggle-active' : ''}`}
-            onClick={onTogglePostMealMode}
-            title={
-              postMealMode
-                ? 'Turn post meal mode off'
-                : 'Turn on Post-Meal mode (walk + short strength block after eating)'
-            }
-          >
-            <span className="mode-toggle-icon">🍽️</span>
-            <span className="mode-toggle-label">Post-Meal</span>
-            <span className={`mode-toggle-badge ${postMealMode ? 'badge-on' : 'badge-off'}`}>
-              {postMealMode ? 'ON' : 'OFF'}
-            </span>
-          </button>
+          <div className="mode-segmented" role="radiogroup" aria-label="Practice mode">
+            {MODE_SEGMENTS.map((segment) => (
+              <button
+                key={segment.id}
+                type="button"
+                role="radio"
+                aria-checked={mode === segment.id}
+                tabIndex={mode === segment.id ? 0 : -1}
+                className={`mode-segment ${mode === segment.id ? 'mode-segment-active' : ''}`}
+                onClick={() => onSelectMode(segment.id)}
+                onKeyDown={(event) => handleSegmentKeyDown(event, segment.id)}
+                title={segment.title}
+              >
+                <span className="mode-toggle-icon">{segment.icon}</span>
+                <span className="mode-segment-label">{segment.label}</span>
+              </button>
+            ))}
+          </div>
           {travelMode && (
             <button
               type="button"

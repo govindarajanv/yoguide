@@ -12,7 +12,7 @@ Personal static SPA that helps follow a ~47-minute daily yoga/fitness schedule s
 - "Muscle groups covered today" lists body sections (e.g. Arms) each with the count of activities that train it: `Arms (9)`
 - Optional guided mode: voice cues, per-activity countdown, overall active timer, fixed controls, and MET calorie estimate
 - **Pick your session** starts guided mode from any section or single activity; round-based activities (Surya Namaskar) can start from a chosen round
-- **Four modes**: **Regular** (daily schedule), **Travel**, **Chair**, and **Post-Meal** — toggled from the home screen. Regular shows the day list; Travel, Chair, and Post-Meal are micro-practices that never merge into the daily schedule.
+- **Four modes**: **Regular** (daily schedule), **Travel**, **Chair**, and **Post-Meal** — selected via a segmented mode selector (`radiogroup`, arrow-key navigable) on the home screen. Regular shows the day list; Travel, Chair, and Post-Meal are micro-practices that never merge into the daily schedule. Modes are mutually exclusive; switching resets the guided session.
 - **Travel mode** (renamed from "Periodic Stretches") is a separate optional micro-practice toggled from the home screen. It starts with the daily warm-up (optional, switchable off) followed by seven gentle stretches; only "Legs on the wall" is 2 minutes, the rest are 1 minute. Any single activity can be played individually via Pick your session (voice works the same as other sections).
 - **Post-Meal mode** is a 35-minute post-meal movement block: Walking 30 min, Wall Sit 2 min, then Toe Rise, Push Ups, and Hammer Curls 1 min each (total 2100s). No equipment; toggled like the other modes and mutually exclusive with them.
 - Round-based activities ring a **single bell** per round then announce the round number (voice); non-round activities ring once at midpoint. Activities configured with a `dingIntervalSec` (Surya Namaskar per round, Leg Up the wall every 30s) ring on that interval.
@@ -110,7 +110,7 @@ The version string is displayed under the brand in `src/components/Home.tsx` via
 
 ## Current work
 
-**Post-Meal mode — completed** (four modes: Regular, Travel, Chair, Post-Meal). Shipped in v1.6.0.
+**Post-Meal mode — completed** (four modes: Regular, Travel, Chair, Post-Meal). Shipped in v1.6.0. Followed up in v1.7.0: the three ON/OFF mode toggles were replaced by a segmented mode selector (`Home.tsx` `MODE_SEGMENTS` + `onSelectMode`; shared `PracticeMode` type in `src/lib/types.ts`).
 
 ### Requirements (from user, Dec 2026)
 Post-Meal workout after eating:

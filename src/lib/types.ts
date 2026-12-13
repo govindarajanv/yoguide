@@ -1,5 +1,8 @@
 export type DayId = 'sun' | 'mon' | 'tue' | 'wed' | 'thu' | 'fri' | 'sat'
 
+/** The practice mode selected on the home screen's segmented selector. */
+export type PracticeMode = 'regular' | 'chair' | 'travel' | 'postmeal'
+
 export type Category =
   | 'prayer'
   | 'warmUp'

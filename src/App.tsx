@@ -16,7 +16,7 @@ import { POST_MEAL_CONFIG } from './config/postMealConfig'
 import { useGuidedSession } from './hooks/useGuidedSession'
 import { useTheme } from './hooks/useTheme'
 import { buildDayBenefits } from './lib/dayBenefits'
-import type { DayId } from './lib/types'
+import type { DayId, PracticeMode } from './lib/types'
 import {
   checkedCount,
   completeStep,
@@ -45,7 +45,7 @@ import {
 import { buildCategorySummaries } from './lib/sessionAnalytics'
 
 type View = 'home' | 'practice' | 'week' | 'today'
-type Mode = 'regular' | 'chair' | 'travel' | 'postmeal'
+type Mode = PracticeMode
 
 export default function App() {
   const today = useMemo(() => jsDayToDayId(new Date().getDay()), [])
@@ -193,26 +193,15 @@ export default function App() {
     [guided],
   )
 
-  const handleToggleChairMode = useCallback(() => {
-    setChairMode((prev) => !prev)
-    setTravelMode(false)
-    setPostMealMode(false)
-    guided.reset()
-  }, [guided])
-
-  const handleToggleTravelMode = useCallback(() => {
-    setTravelMode((prev) => !prev)
-    setChairMode(false)
-    setPostMealMode(false)
-    guided.reset()
-  }, [guided])
-
-  const handleTogglePostMealMode = useCallback(() => {
-    setPostMealMode((prev) => !prev)
-    setChairMode(false)
-    setTravelMode(false)
-    guided.reset()
-  }, [guided])
+  const handleSelectMode = useCallback(
+    (nextMode: PracticeMode) => {
+      setChairMode(nextMode === 'chair')
+      setTravelMode(nextMode === 'travel')
+      setPostMealMode(nextMode === 'postmeal')
+      guided.reset()
+    },
+    [guided],
+  )
 
   const handleToggleTravelWarmUp = useCallback(() => {
     setTravelIncludeWarmUp((prev) => {
@@ -323,13 +312,9 @@ export default function App() {
         guidedStatus={guided.state.status}
         guidedElapsedMs={guided.state.totalActiveMs}
         guidedCalories={guided.calories}
-        chairMode={mode === 'chair'}
-        travelMode={mode === 'travel'}
-        postMealMode={mode === 'postmeal'}
+        mode={mode}
         travelWarmUp={travelIncludeWarmUp}
-        onToggleChairMode={handleToggleChairMode}
-        onToggleTravelMode={handleToggleTravelMode}
-        onTogglePostMealMode={handleTogglePostMealMode}
+        onSelectMode={handleSelectMode}
         onToggleTravelWarmUp={handleToggleTravelWarmUp}
         onStartGuided={startGuided}
         onStartFrom={startFromGuided}

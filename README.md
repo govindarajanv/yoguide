@@ -38,7 +38,8 @@ npm run preview
 
 ## Modes
 
-Four practice modes are toggled from the home screen:
+Four practice modes are selected via the segmented mode selector on the home
+screen (arrow keys and screen readers supported; modes are mutually exclusive):
 
 - **Regular** — the daily schedule (day list, muscle coverage, benefits).
 - **Chair mode** (Chair Yoga) — a separate ~20-minute chair routine.

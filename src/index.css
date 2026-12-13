@@ -328,6 +328,52 @@ button:focus-visible {
   color: #fff;
 }
 
+.mode-segmented {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.18rem;
+  max-width: 100%;
+  padding: 0.18rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: var(--surface);
+  overflow-x: auto;
+}
+
+.mode-segment {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.32rem 0.75rem;
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: all 160ms ease;
+  user-select: none;
+}
+
+.mode-segment:hover {
+  color: var(--text);
+  background: var(--surface-2);
+}
+
+.mode-segment-active,
+.mode-segment-active:hover {
+  background: var(--accent-soft);
+  color: var(--accent);
+  box-shadow: 0 0 12px var(--hero-glow);
+}
+
+.mode-segment-label {
+  font-weight: 700;
+}
+
 .week-badge {
   padding: 0.42rem 0.7rem;
   border: 1px solid var(--line-strong);
